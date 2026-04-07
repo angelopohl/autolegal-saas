@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # 1. Base de Datos Híbrida
+  postgres:
+    image: postgres:15-alpine
+    container_name: autolegal_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Angelito27012007 # Cambia esto en producción
+      POSTGRES_DB: autolegal_db
+    ports:
+      - "5435:5432"
+    volumes:
+      # Esto lee tu script y crea las tablas automáticamente
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      # Esto asegura que los datos no se borren si el contenedor se apaga
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. El Bus de Eventos (Para absorber los 1000 usuarios)
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: autolegal_queue
+    restart: always
+    ports:
+      - "5672:5672"   # Puerto de comunicación para tu API
+      - "15672:15672" # Panel web de administración (Visual)
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: Angelito27012007
+
+volumes:
+  postgres_data:
